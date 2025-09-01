@@ -24,7 +24,7 @@ def get_user_balance(db:Session,user_id:int)->Optional[float]:
     db_user = db.query(models.User).filter(models.User.id == user_id).first()
     if not db_user:
         return None
-    return db_user.balence
+    return db_user.balance
 #add money to user balance
 def add_money(db:Session,user_id:int,amount:float,description:Optional[str]=None)->Optional[models.User]:
     db_user = db.query(models.User).filter(models.User.id == user_id).first()
@@ -37,7 +37,7 @@ def add_money(db:Session,user_id:int,amount:float,description:Optional[str]=None
         description=description
     )
     db.add(transaction)
-    db_user.balence += amount
+    db_user.balance += amount
     db.commit()
     db.refresh(db_user)
     return db_user
@@ -45,7 +45,7 @@ def add_money(db:Session,user_id:int,amount:float,description:Optional[str]=None
 def withdraw_money(db:Session,user_id:int,amount:float,description:Optional[str]=None)->Optional[models.User]:
     # db_user = get_user(db,user_id)
     db_user = db.query(models.User).filter(models.User.id == user_id).first()
-    if not db_user or db_user.balence < amount:
+    if not db_user or db_user.balance < amount:
         return None
     transaction = models.Transaction(
         user_id=user_id,
@@ -54,7 +54,7 @@ def withdraw_money(db:Session,user_id:int,amount:float,description:Optional[str]
         description=description
     )
     db.add(transaction)
-    db_user.balence -= amount
+    db_user.balance -= amount
     db.commit()
     db.refresh(db_user)
     return db_user

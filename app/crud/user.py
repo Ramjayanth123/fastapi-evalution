@@ -22,11 +22,11 @@ def get_user_by_email(db:Session,email:str)->Optional[models.User]:
 #create a new user
 def create_user(db:Session,user:schemas.UserCreate)->models.User:
     db_user = models.User(
-        username = user.username,
-        email = user.email,
-        password = user.password,
-        phone_number = user.phone_number,
-        balence = user.balance
+        username=user.username,
+        email=user.email,
+        password=user.password,
+        phone_number=user.phone_number,
+        balance=user.balance
     )
     db.add(db_user)
     db.commit()

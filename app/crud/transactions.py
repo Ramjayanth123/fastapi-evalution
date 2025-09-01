@@ -31,18 +31,19 @@ def create_transaction(db:Session,transaction:schemas.TransactionCreate)->models
     return db_transaction
 #update user balance
 def update_user_balence(db:Session,user_id:int,amount:float,transaction_type:str)->Optional[models.User]:
+    # NOTE: Function name kept for backward compatibility, but internal field renamed to 'balance'
     db_user = db.query(models.User).filter(models.User.id == user_id).first()
     if not db_user:
         return None
-    if transaction_type == 'CREDIT' or transaction_type == 'TRANSFER_IN':
-        db_user.balence += amount
-    elif transaction_type == 'DEBIT' or transaction_type == 'TRANSFER_OUT':
-        if db_user.balence < amount:
+    if transaction_type in ('CREDIT','TRANSFER_IN'):
+        db_user.balance += amount
+    elif transaction_type in ('DEBIT','TRANSFER_OUT'):
+        if db_user.balance < amount:
             return None
-        db_user.balence -= amount
+        db_user.balance -= amount
     else:
         return None
-    
+
     db.commit()
     db.refresh(db_user)
     return db_user
@@ -52,7 +53,7 @@ def transfer_money(db:Session,sender_id:int,recipient_id:int,amount:float,descri
     recipient = db.query(models.User).filter(models.User.id == recipient_id).first()
     if not sender or not recipient:
         return False
-    if sender.balence < amount:
+    if sender.balance < amount:
         return False
     try:
         # Debit sender
@@ -64,7 +65,7 @@ def transfer_money(db:Session,sender_id:int,recipient_id:int,amount:float,descri
             recipient_user_id=recipient_id
         )
         db.add(sender_transaction)
-        sender.balence -= amount
+        sender.balance -= amount
 
         # Credit recipient
         recipient_transaction = models.Transaction(
@@ -75,10 +76,10 @@ def transfer_money(db:Session,sender_id:int,recipient_id:int,amount:float,descri
             reference_transaction_id=sender_transaction.id
         )
         db.add(recipient_transaction)
-        recipient.balence += amount
+        recipient.balance += amount
 
         db.commit()
         return True
-    except:
+    except Exception:
         db.rollback()
         return False
